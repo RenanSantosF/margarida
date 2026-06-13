@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { FloatingDaisies } from "@/components/effects/FloatingDaisies";
 import { GoldenParticles } from "@/components/effects/GoldenParticles";
 import { HeartParticles } from "@/components/effects/HeartParticles";
@@ -14,11 +14,17 @@ interface ProposalScreenProps {
 
 export function ProposalScreen({ onYes }: ProposalScreenProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { vibrateMedium } = useVibration();
+  const { vibrateMedium, vibrateNoButton } = useVibration();
+  const [noClicked, setNoClicked] = useState(false);
 
   const handleYes = () => {
     vibrateMedium();
     onYes();
+  };
+
+  const handleFirstNo = () => {
+    vibrateNoButton();
+    setNoClicked(true);
   };
 
   return (
@@ -29,8 +35,8 @@ export function ProposalScreen({ onYes }: ProposalScreenProps) {
         background: "radial-gradient(ellipse at 40% 50%, #2e0a1a 0%, #180010 50%, #000 100%)",
       }}
     >
-      {/* The NoButton is absolutely positioned inside this container */}
-      <NoButton containerRef={containerRef} />
+      {/* NoButton only mounts after the first click on Não */}
+      {noClicked && <NoButton containerRef={containerRef} />}
 
       <FloatingDaisies count={14} />
       <GoldenParticles count={25} />
@@ -124,9 +130,8 @@ export function ProposalScreen({ onYes }: ProposalScreenProps) {
             transition={{ delay: 1.4, duration: 0.8 }}
           />
 
-          {/* Only YES button here — NO floats absolutely */}
           <motion.div
-            className="flex items-center justify-center"
+            className="flex items-center justify-center gap-4"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.6, duration: 0.7 }}
@@ -150,6 +155,19 @@ export function ProposalScreen({ onYes }: ProposalScreenProps) {
               />
               <span className="relative z-10">Sim 💛</span>
             </motion.button>
+
+            {!noClicked && (
+              <motion.button
+                onClick={handleFirstNo}
+                className="rounded-full border border-white/20 px-8 py-4 text-base font-medium text-white/60 backdrop-blur-sm"
+                style={{ backgroundColor: "rgba(255,255,255,0.06)" }}
+                whileHover={{ scale: 1.05, backgroundColor: "rgba(255,255,255,0.10)" }}
+                whileTap={{ scale: 0.95 }}
+                aria-label="Não"
+              >
+                Não 🙈
+              </motion.button>
+            )}
           </motion.div>
         </div>
       </motion.div>
